@@ -51,7 +51,7 @@ It shares the idea of the [Windows version](https://github.com/bgkv44/Ser-Net) b
 | **DPI evasion** | TLS fragmentation for TLS/REALITY profiles when connections are blocked by SNI. |
 | **Ad blocking** | Ad-domain filtering inside the core. |
 | **Protect at startup** | On launch the app checks servers and connects to the fastest one. |
-| **Subscription input** | Paste a link from the clipboard or scan a QR code with the camera. |
+| **Subscription input** | Paste a link from the clipboard or scan a QR code with the camera: a subscription or a single server from another VPN app. |
 | **Appearance** | Light, dark or system theme; the layout respects cutouts and the keyboard. |
 | **Diagnostics** | App, core and service versions, HWID and device model under About. |
 
@@ -96,7 +96,7 @@ Android has a single tunnel type — TUN. There is no “system proxy” mode li
 
 | File | ABI | Who it is for |
 |---|---|---|
-| `Ser-Net_1.0.0-beta.1.6_arm64-v8a.apk` | `arm64-v8a` | almost every phone and tablet since 2017 |
+| `Ser-Net_1.0.0-beta.1.6.1_arm64-v8a.apk` | `arm64-v8a` | almost every phone and tablet since 2017 |
 | `Ser-Net_1.0.0-beta.1.6_armeabi-v7a.apk` | `armeabi-v7a` | older 32-bit devices |
 | `Ser-Net_1.0.0-beta.1.6_x86.apk` | `x86` | 32-bit emulators |
 | `Ser-Net_1.0.0-beta.1.6_x86_64.apk` | `x86_64` | emulators and x86 tablets |
@@ -117,7 +117,7 @@ Current builds are marked **beta**: test versions that may change between releas
 
 ## Tile and notification
 
-- The **Ser-Net tile** in the Quick Settings panel connects and disconnects the VPN with one tap and shows the selected server. A long press opens the app itself instead of the system’s App info screen.
+- The **Ser-Net tile** in the Quick Settings panel connects and disconnects the VPN with one tap and shows the selected server. A long press opens the app itself instead of the system’s App info screen. Add the tile in Connection → Tile; a launch from the panel brings up the last server with the saved per-app filter.
 - The **notification** keeps the tunnel in foreground mode and lets you pause, resume or cancel the connection without opening the app. On Android 13+ it needs the notification permission.
 
 ## Routing
@@ -151,6 +151,7 @@ There is no in-app updater on Android: download the new APK from the [releases p
 ## Troubleshooting
 
 - **No servers appeared** — check the subscription link and press “Refresh”. A failed download keeps the previous list.
+- **The QR code is not read** — wipe the camera and keep the whole code inside the frame. If the camera or barcode support is unavailable, the app reports it and keeps running instead of closing.
 - **Cannot connect** — try another server and another latency method; make sure the VPN permission is granted.
 - **The tunnel drops by itself** — disable battery optimisation for Ser-Net and remove the app from the firmware’s background restrictions (MIUI, ColorOS, OneUI).
 - **A site takes the wrong route** — check the routing mode, the rule preset and the app list, then press “Apply”.
