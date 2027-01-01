@@ -42,13 +42,13 @@ It shares the idea of the [Windows version](https://github.com/bgkv44/Ser-Net) b
 |---|---|
 | **Subscriptions** | Several links at once, cards with remaining traffic and expiry date, per-subscription refresh without switching the others. |
 | **Server selection** | Search by name or country, latency for every node, and “not checked” labels instead of invented numbers. |
-| **Latency checks** | Five methods: `Ser-Net` (a real HTTP request through the server), `GET`/`HEAD` through the server, `TCP`, `ICMP`. Method and timeout are configurable. |
+| **Latency checks** | Four methods: `Ser-Net` (a real HTTP request through the server), `GET`/`HEAD` through the server, `TCP`; Android does not expose `ICMP` to apps. Hysteria2 latency checks always use an HTTP request through the server. Method and timeout are configurable. |
 | **TUN tunnel** | A dedicated `VpnService`: the virtual interface covers the whole device and core sockets are protected with `protect()`. |
 | **Per-app routing** | Tunnel only selected apps, or every app except the excluded ones. |
 | **Routing modes** | Smart, All traffic through VPN, and Selected only, with ready-made service presets and custom domains. |
 | **Quick Settings tile** | Connect and disconnect with one tap; state and server name are shown on the tile. |
 | **Notification** | Tunnel status, speed and Pause / Start / Cancel buttons without opening the app. |
-| **DPI evasion** | TLS fragmentation for TLS/REALITY profiles when connections are blocked by SNI. |
+| **DPI evasion** | TLS fragmentation for TLS/REALITY profiles over TCP when connections are blocked by SNI; not applied to Hysteria2 (QUIC/UDP). |
 | **Ad blocking** | Ad-domain filtering inside the core. |
 | **Protect at startup** | On launch the app checks servers and connects to the fastest one. |
 | **Subscription input** | Paste a link from the clipboard or scan a QR code with the camera: a subscription or a single server from another VPN app. |
@@ -63,14 +63,15 @@ It shares the idea of the [Windows version](https://github.com/bgkv44/Ser-Net) b
 | VMess | ✅ |
 | Trojan | ✅ |
 | Shadowsocks | ✅ |
+| Hysteria2 | ✅ |
 
-Hysteria2 is not supported: Xray-core does not work with it.
+Hysteria2 (`hy2://`, `hysteria2://`, JSON subscriptions) is supported through the built-in Xray-core outbound (`protocol: "hysteria"`, version 2): TLS, `salamander`/`gecko` obfs, port hopping (`mport`/multiple ports, `hop-interval`), `pinSHA256` and `ech`. UDP must reach the server; `insecure=1` without `pinSHA256` is not supported (Xray cannot turn TLS verification off). Support is enabled in `1.0.0-beta.1.6.1` (versionCode `1000010`); older APKs, including `1.0.0-beta.1.6`, do not contain Hysteria2. Hysteria2 latency checks always use an HTTP request through the server (`Ser-Net`/`GET`/`HEAD`); TCP is not used for it.
 
 ## Supported transports
 
-TCP · WebSocket (WS) · gRPC · XHTTP · HTTP
+TCP (raw) · WebSocket (WS) · gRPC · XHTTP (including splithttp) · HTTPUpgrade · mKCP (Hysteria2 uses QUIC/UDP)
 
-The availability of a specific transport depends on the server configuration and its compatibility with Xray-core. `geoip:`/`geosite:` rules work: geodata ships with the app and is unpacked into internal storage on first launch.
+The legacy `http` transport is migrated to XHTTP. The availability of a specific transport depends on the server configuration and its compatibility with Xray-core. `geoip:`/`geosite:` rules work: geodata ships with the app and is unpacked into internal storage on first launch.
 
 ## How the tunnel works
 
@@ -109,11 +110,10 @@ Current builds are marked **beta**: test versions that may change between releas
 
 ## First connection
 
-1. Open **Subscriptions** in the bottom navigation and press **Add subscription**.
-2. Paste a link from the clipboard or scan a QR code, then press **Load**.
-3. With several subscriptions, select the active one; its servers appear on the main screen.
-4. On the **Connection** screen pick a server and press the round power button.
-5. Grant the VPN permission in the system dialog and, if needed, disable battery optimisation for Ser-Net: some firmware closes background work when the screen is off.
+1. On the initial **“No servers yet”** screen paste a subscription link or a single server link, press **Paste** or **QR code**, then confirm **Add**. A single link (`vless://`, `vmess://`, `trojan://`, `ss://`, `hy2://`, `hysteria2://`) is added to the list at once; the QR scanner also accepts links from other VPN apps.
+2. With several subscriptions, select the active one; its servers appear on the main screen.
+3. On the **Connection** screen pick a server and press the round power button; grant the VPN permission in the system dialog.
+4. If needed, disable battery optimisation for Ser-Net: some firmware closes background work when the screen is off.
 
 ## Tile and notification
 
@@ -132,13 +132,12 @@ Rules come from service presets, custom domains and the app list: tunnel only se
 
 ## Settings
 
-- **Connection** — tunnel mode and its options.
-- **DPI evasion** — TLS fragmentation for TLS/REALITY profiles.
-- **Ads and trackers** — ad-domain filtering.
-- **Protect at startup** — connect to the fastest server when the app starts.
+- **Tunnel** — TLS fragmentation (for TLS/REALITY over TCP, not for Hysteria2), multiplexing, sniffing, VPN DNS (Internal / Cloudflare 1.1.1.1 / Google 8.8.8.8), MTU (auto, 1280, 1400, 1500).
+- **Connection** — built-in Ser-Net service, Quick Settings tile, auto-connect at startup, network (capture system DNS, block UDP), the “Ads and trackers” switch.
 - **Route** — routing mode and the app list.
-- **Latency check** — method, test URL and timeout.
-- **Appearance** — light, dark or system theme.
+- **Latency check** — method (Ser-Net, GET, HEAD, TCP; ICMP is not available), test URL and timeout.
+- **Theme** — light, dark or system.
+- **Logs** — core and service journals for the last minute.
 - **About** — app, core and service versions, HWID and device.
 
 > [!WARNING]
@@ -153,6 +152,7 @@ There is no in-app updater on Android: download the new APK from the [releases p
 - **No servers appeared** — check the subscription link and press “Refresh”. A failed download keeps the previous list.
 - **The QR code is not read** — wipe the camera and keep the whole code inside the frame. If the camera or barcode support is unavailable, the app reports it and keeps running instead of closing.
 - **Cannot connect** — try another server and another latency method; make sure the VPN permission is granted.
+- **Hysteria2 does not connect** — make sure the network allows UDP/QUIC to the server on its port. An `insecure=1` profile without `pinSHA256` is not supported. Hysteria2 is only available in APKs from `1.0.0-beta.1.6.1`.
 - **The tunnel drops by itself** — disable battery optimisation for Ser-Net and remove the app from the firmware’s background restrictions (MIUI, ColorOS, OneUI).
 - **A site takes the wrong route** — check the routing mode, the rule preset and the app list, then press “Apply”.
 - **Need details** — open Settings → About and note the app, core and service versions.
